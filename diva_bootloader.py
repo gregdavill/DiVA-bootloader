@@ -57,7 +57,7 @@ class DiVA_R0P3_Platform(ECP5Mixin, LatticeECP5Platform):
             Attrs(IO_TYPE="LVCMOS33"),
         ),
 
-        RGBLEDResource(0, r="J17", g="J16", b="L16", invert=True, attrs=Attrs(IO_TYPE="LVCMOS33")),
+        RGBLEDResource(0, r="L16", g="J16", b="J16", invert=True, attrs=Attrs(IO_TYPE="LVCMOS33")),
         DirectUSBResource(0, d_p="G16", d_n="K15", pullup="H16", attrs=Attrs(IO_TYPE="LVCMOS33")),
 
         # Config flash: cs + dq on the real balls; clk driven via USRMCLK.
