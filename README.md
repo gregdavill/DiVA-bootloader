@@ -30,6 +30,20 @@ list such as `uf2,dfu` for a composite device, or `all`.
 | `0x000000` | Bootloader (This bitstream)      |
 | `0x040000` | User gateware                    |
 
+## USB serial number
+
+The DiVA flash (AT25SF081, JEDEC `1F 85 01`) has no factory unique ID.
+The USB serial number is read from flash security register 1 (`0x100`).
+
+Provision this UUID with a tool, while the bootloader is running:
+
+```sh
+nix develop ./tinybx-bootloader -c python3 tinybx-bootloader/tools/program_security_page.py \
+    --vid 0x16d0 --pid 0x0fad
+```
+
+Add `--read` to inspect the security register.
+
 ## Usage
 
 At power-on the bootloader stays resident and enumerates over USB if any of these

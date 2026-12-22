@@ -90,7 +90,10 @@ board = BoardConfig(
     url="https://github.com/gregdavill/DiVA-bootloader",
     scsi_vendor="DIVA",
     scsi_product="UF2 Bootloader",
-    serial_source=SerialSource.FLASH_UID,
+    # The AT25SF081 (JEDEC 1F 85 01) has no unique ID; the board UUID is
+    # provisioned into security register 1 at 0x100: 1 << (8 + 0).
+    serial_source=SerialSource.SECURITY_PAGE,
+    security_page_addr_offset_bits=0,
     backend=Backend.DFU,
     reload_slot=1,
     reload_image_offset=DIVA_SLOT1_OFFSET,
