@@ -50,9 +50,12 @@ class DiVA_R0P3_Platform(ECP5Mixin, LatticeECP5Platform):
         # Top/A button
         Resource("button", 0, PinsN("F2", dir="i"),Attrs(IO_TYPE="LVCMOS18", PULLMODE="UP")),
 
-        # USB mux select: high routes the connector to the FPGA.
-        Resource("usb_sw_sel", 0, Pins("F15", dir="o"),
-                 Attrs(IO_TYPE="LVCMOS33")),
+        # USB switch
+        Resource("usb_sw", 0,
+            Subsignal("sel", Pins("F15", dir="o")),  # Low: Boson, High: FPGA
+            Subsignal("oe",  PinsN("G15", dir="o")),
+            Attrs(IO_TYPE="LVCMOS33"),
+        ),
 
         RGBLEDResource(0, r="J17", g="J16", b="L16", invert=True, attrs=Attrs(IO_TYPE="LVCMOS33")),
         DirectUSBResource(0, d_p="G16", d_n="K15", pullup="H16", attrs=Attrs(IO_TYPE="LVCMOS33")),
@@ -69,8 +72,11 @@ class DiVA_R0P3_Platform(ECP5Mixin, LatticeECP5Platform):
 
     # Board specific USB configuration
     def configure_usb(self, m):
-        sw_sel = self.request("usb_sw_sel", 0, dir="o")
-        m.d.comb += sw_sel.o.eq(1)
+        usb_sw = self.request("usb_sw", 0, dir={"sel": "o", "oe": "o"})
+        m.d.comb += [
+            usb_sw.sel.o.eq(1),
+            usb_sw.oe.o.eq(1),
+        ]
 
 
 board = BoardConfig(
