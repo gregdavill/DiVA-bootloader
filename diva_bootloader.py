@@ -60,6 +60,10 @@ class DiVA_R0P3_Platform(ECP5Mixin, LatticeECP5Platform):
         RGBLEDResource(0, r="L16", g="J16", b="J16", invert=True, attrs=Attrs(IO_TYPE="LVCMOS33")),
         DirectUSBResource(0, d_p="G16", d_n="K15", pullup="H16", attrs=Attrs(IO_TYPE="LVCMOS33")),
 
+        # Boson camera reset, active low. Driven open drain: low or released.
+        Resource("boson_reset", 0, Pins("B2", dir="oe"),
+                 Attrs(IO_TYPE="LVCMOS18", SLEWRATE="SLOW")),
+
         # Config flash: cs + dq on the real balls; clk driven via USRMCLK.
         Resource("spi_flash_4x", 0,
             Subsignal("cs", PinsN("U17", dir="o")),
@@ -70,7 +74,17 @@ class DiVA_R0P3_Platform(ECP5Mixin, LatticeECP5Platform):
 
     connectors = []
 
-    # Board specific USB configuration
+    # Board specific configurations
+    def create_clocks(self, m):
+        super().create_clocks(m)
+        # Hold the camera in reset for as long as the bootloader is loaded;
+        # the user gateware releases it after reconfiguring.
+        boson_reset = self.request("boson_reset", 0, dir="oe")
+        m.d.comb += [
+            boson_reset.o.eq(0),
+            boson_reset.oe.eq(1),
+        ]
+
     def configure_usb(self, m):
         usb_sw = self.request("usb_sw", 0, dir={"sel": "o", "oe": "o"})
         m.d.comb += [
