@@ -1,0 +1,23 @@
+name: build-bootloader
+
+on:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - uses: cachix/install-nix-action@v31
+
+    - name: Build bootloader
+      run: nix develop ./tinybx-bootloader -c python3 diva_bootloader.py
+
+    - name: Upload bitstream
+      uses: actions/upload-artifact@v4
+      with:
+        name: DiVA bootloader
+        path: build/top.bit
